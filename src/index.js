@@ -12,11 +12,16 @@ import { Geniffy } from "geniffy";
 
 // This package's own name and version, sent after the SDK's so the Requests page in the Geniffy app shows which
 // integration made each call. Kept equal to package.json by a test.
-export const VERSION = "0.2.0";
+export const VERSION = "0.2.1";
 
 const DEFAULT_INSTRUCTIONS =
   "What follows is this user's memory: what this app knows from before, each line with its date. " +
   "Use it when it helps and don't recite it. If it doesn't cover something, say so instead of guessing.";
+
+// Without this a model tells the user it can't remember anything, in the very turn that is being saved.
+const SAVED_AS_IT_GOES =
+  " This conversation is saved to that memory as it goes, so what the user tells you here will be there next time. " +
+  "Never tell them you can't remember things.";
 
 // A briefing with nothing in it yet still says so: a model reads an empty memory as permission to invent.
 const NOTHING_YET = "Nothing is remembered about this user yet.";
@@ -146,7 +151,7 @@ export function geniffyMiddleware(options) {
   const budgetChars = options.budgetChars ?? 6000;
   const project = options.project ?? undefined;
   const session = options.session ?? undefined;
-  const instructions = options.instructions ?? DEFAULT_INSTRUCTIONS;
+  const instructions = options.instructions ?? (DEFAULT_INSTRUCTIONS + (remember ? SAVED_AS_IT_GOES : ""));
   const onError = options.onError ?? ((error) => console.warn(`[geniffy] ${error?.message || error}`));
   // A run with tools calls the model once per step, with the same question: ask Geniffy once. Kept for a few
   // seconds and a few hundred questions, so a model wrapped once for a whole app neither grows nor goes stale.
